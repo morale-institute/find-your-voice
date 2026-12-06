@@ -1,0 +1,20 @@
+/*
+ * A theme for the local preview. Copy it somewhere outside the repo (or into
+ * local/, which is gitignored), change the values, and point FYV_THEME_FILE
+ * in .env at it. Every variable is optional.
+ */
+:root {
+  --fyv-brand: #e3e3e3; /* selected states, the preview's shadow */
+  --fyv-action: #ffd166; /* the main button */
+  --fyv-ink: #000000; /* text and borders */
+  --fyv-surface: #ffffff; /* cards and the letter */
+  --fyv-bg: transparent; /* behind the form */
+  --fyv-muted: #4a4a4a; /* secondary text */
+  --fyv-radius: 12px;
+  /* --fyv-font-heading: Georgia, serif; */
+  /* --fyv-font-body: system-ui, sans-serif; */
+}
+
+body {
+  background: #f6f6f6;
+}

@@ -1,0 +1,50 @@
+{
+  "name": "find-your-voice",
+  "version": "0.1.0",
+  "description": "A client-side form that helps people write letters, call scripts, public comments and op-eds from an organization's templates. No backend, no tracking.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "./dist/find-your-voice.iife.js"
+  ],
+  "main": "./dist/find-your-voice.js",
+  "module": "./dist/find-your-voice.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/find-your-voice.js"
+    },
+    "./style.css": "./dist/find-your-voice.css"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "keywords": [
+    "advocacy",
+    "letter",
+    "template",
+    "web-component",
+    "white-label"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "vite build && vite build --mode iife && tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
+    "demo": "npm run build && node scripts/serve.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "jsdom": "29.1.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

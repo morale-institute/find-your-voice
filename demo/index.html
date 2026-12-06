@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Find Your Voice: local preview</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="/demo.css" />
+    <link rel="stylesheet" href="/theme.css" />
+    <!-- The form's stylesheet also goes in the page, for print. -->
+    <link rel="stylesheet" href="/dist/find-your-voice.css" />
+    <script src="/dist/find-your-voice.iife.js" defer></script>
+    <script src="/demo.js" defer></script>
+  </head>
+  <body>
+    <header class="preview-bar">
+      <p class="preview-name">Find Your Voice: local preview</p>
+      <form class="preview-controls" id="controls">
+        <label>Campaign <select id="campaign"></select></label>
+        <label>Saving
+          <select id="storage">
+            <option value="local">This browser</option>
+            <option value="session">This tab only</option>
+            <option value="none">Off</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="review" /> Review mode (show unverified points)</label>
+      </form>
+    </header>
+    <section id="problems" class="preview-problems" hidden>
+      <h2>Problems in this campaign</h2>
+      <ul id="problem-list"></ul>
+    </section>
+    <ul id="warnings" class="preview-warnings" hidden></ul>
+    <main class="preview-main">
+      <div id="form"></div>
+    </main>
+    <noscript>The form needs JavaScript.</noscript>
+  </body>
+</html>

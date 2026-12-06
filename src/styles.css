@@ -1,0 +1,538 @@
+/*
+ * find-your-voice.css (MIT)
+ *
+ * Link this file twice: inside the form (the form does it for you) and once in
+ * the host page's <head>. Inside the form it styles the form; in the page only
+ * the "Page-level print" rules at the end apply, so printing shows the letter
+ * alone. Theme with --fyv-* custom properties on the element or any ancestor.
+ * No inline styles anywhere, so it works under style-src 'self'.
+ */
+
+:host {
+  --_brand: var(--fyv-brand, #e3e3e3);
+  --_action: var(--fyv-action, #ffd166);
+  --_ink: var(--fyv-ink, #000000);
+  --_surface: var(--fyv-surface, #ffffff);
+  --_bg: var(--fyv-bg, transparent);
+  --_muted: var(--fyv-muted, #4a4a4a);
+  --_radius: var(--fyv-radius, 12px);
+  --_font: var(--fyv-font-body, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+  --_font-head: var(--fyv-font-heading, var(--_font));
+  --_focus: var(--fyv-focus, var(--_ink));
+  display: block;
+  color: var(--_ink);
+  font-family: var(--_font);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.fyv {
+  background: var(--_bg);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.fyv-error {
+  padding: 1rem;
+  border: 2px solid var(--_ink);
+  border-radius: var(--_radius);
+  background: var(--_surface);
+}
+
+.fyv-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.fyv-saved {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--_ink);
+  border-radius: 999px;
+  background: var(--_surface);
+}
+
+.fyv-step-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.fyv-button,
+.fyv-step {
+  min-height: 44px;
+  padding: 0 1.125rem;
+  border: 1px solid var(--_ink);
+  border-radius: 999px;
+  background: var(--_surface);
+  cursor: pointer;
+}
+
+.fyv-step {
+  font-weight: 600;
+  background: transparent;
+}
+
+.fyv-step.is-done {
+  background: var(--_surface);
+}
+
+.fyv-step.is-current {
+  background: var(--_brand);
+  box-shadow: 3px 3px 0 var(--_ink);
+}
+
+.fyv-quiet {
+  background: transparent;
+}
+
+.fyv-primary {
+  border-width: 2px;
+  background: var(--_action);
+  box-shadow: 3px 3px 0 var(--_ink);
+  font-weight: 600;
+}
+
+.fyv-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+:is(button, input, select, textarea, a, [tabindex]):focus-visible {
+  outline: 3px solid var(--_focus);
+  outline-offset: 2px;
+}
+
+.fyv-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.fyv-main {
+  flex: 999 1 32rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.fyv-preview {
+  flex: 1 1 22rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+@media (min-width: 60rem) {
+  .fyv-preview {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+.fyv-preview-head,
+.fyv-row,
+.fyv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.fyv-preview-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.fyv-letter {
+  min-height: 24rem;
+  padding: 1.75rem;
+  border: 1px solid var(--_ink);
+  border-radius: 4px;
+  background: var(--_surface);
+  box-shadow: 6px 6px 0 var(--_brand);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.fyv-letter p,
+.fyv-print p {
+  margin: 0 0 1em;
+  white-space: pre-line;
+}
+
+.fyv-sources {
+  margin-top: 1.5em;
+  padding-top: 0.75em;
+  border-top: 1px solid var(--_ink);
+  font-size: 0.8125rem;
+}
+
+.fyv-sources-title {
+  margin: 0 0 0.25em;
+  font-weight: 600;
+}
+
+.fyv-sources ol {
+  margin: 0;
+  padding-left: 1.25em;
+}
+
+.fyv-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.fyv-eyebrow {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.fyv-title {
+  margin: 0;
+  font-family: var(--_font-head);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.1;
+}
+
+.fyv-summary {
+  margin: 0;
+  max-width: 42rem;
+  font-size: 1.0625rem;
+}
+
+.fyv-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.fyv-panel {
+  padding: 1.5rem;
+  border: 1px solid var(--_ink);
+  border-radius: var(--_radius);
+  background: var(--_surface);
+}
+
+.fyv-h2 {
+  margin: 0;
+  padding: 0;
+  font-family: var(--_font-head);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.fyv-h2:focus {
+  outline: none;
+}
+
+.fyv-formats,
+.fyv-exports {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fyv-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  min-height: 44px;
+  padding: 1rem;
+  border: 1px solid var(--_ink);
+  border-radius: var(--_radius);
+  background: var(--_surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fyv-card.is-selected {
+  border-width: 2px;
+  background: var(--_brand);
+  box-shadow: 4px 4px 0 var(--_ink);
+}
+
+.fyv-format-name {
+  font-weight: 600;
+  font-size: 1.0625rem;
+}
+
+.fyv-muted,
+.fyv-hint {
+  color: var(--_muted);
+  font-size: 0.875rem;
+}
+
+.fyv-hint {
+  margin: 0;
+}
+
+.fyv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.fyv-field > label,
+.fyv-fieldset > legend {
+  font-weight: 600;
+}
+
+.fyv-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fyv-fieldset > legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+
+.fyv-input {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--_ink);
+  border-radius: 8px;
+  background: var(--_surface);
+}
+
+.fyv-textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.fyv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.fyv-chip input,
+.fyv-point input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.fyv-chip label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--_ink);
+  border-radius: 999px;
+  background: var(--_surface);
+  cursor: pointer;
+}
+
+.fyv-chip input:checked + label {
+  background: var(--_ink);
+  color: var(--_surface);
+  font-weight: 600;
+}
+
+.fyv-chip input:focus-visible + label,
+.fyv-point input:focus-visible + .fyv-point-body {
+  outline: 3px solid var(--_focus);
+  outline-offset: 2px;
+}
+
+.fyv-points {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fyv-point {
+  position: relative;
+}
+
+.fyv-point-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.75rem 0.75rem 0.75rem 3rem;
+  border: 1px solid var(--_ink);
+  border-radius: calc(var(--_radius) - 4px);
+  background: var(--_surface);
+}
+
+.fyv-point-body > label {
+  cursor: pointer;
+}
+
+.fyv-point-body > label::before {
+  content: '';
+  position: absolute;
+  left: 0.875rem;
+  top: 0.875rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--_ink);
+  border-radius: 4px;
+  background: var(--_surface);
+}
+
+.fyv-point.is-selected .fyv-point-body {
+  background: var(--_brand);
+}
+
+.fyv-point input:checked + .fyv-point-body > label::before {
+  background: var(--_ink);
+  box-shadow: inset 0 0 0 3px var(--_surface);
+}
+
+.fyv-point.is-unverified .fyv-point-body {
+  border-style: dashed;
+}
+
+.fyv-point.is-unverified .fyv-point-body > label {
+  cursor: not-allowed;
+}
+
+.fyv-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--_muted);
+}
+
+.fyv-source a {
+  color: inherit;
+}
+
+.fyv-badge {
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid var(--_ink);
+  border-radius: 999px;
+  background: var(--_surface);
+  color: var(--_ink);
+  font-weight: 600;
+}
+
+.fyv-badge-unverified {
+  border-style: dashed;
+}
+
+.fyv-radio {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 44px;
+}
+
+.fyv-radio input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--_ink);
+}
+
+.fyv-warning {
+  margin: 0;
+  padding: 0.75rem;
+  border: 2px dashed var(--_ink);
+  border-radius: 10px;
+}
+
+.fyv-live {
+  margin: 0;
+  min-height: 1.5em;
+  font-weight: 600;
+}
+
+.fyv-powered {
+  margin: 0;
+}
+
+.fyv-print {
+  display: none;
+}
+
+@media print {
+  .fyv {
+    display: none;
+  }
+
+  .fyv-print {
+    display: block;
+    color: #000;
+    font-size: 12pt;
+    line-height: 1.55;
+  }
+
+  .fyv-print .fyv-sources {
+    border-top-color: #000;
+    font-size: 9pt;
+  }
+
+  .fyv-print-footer {
+    margin-top: 2em;
+    font-size: 9pt;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* Page-level print: these match only in the host page, never in the form. */
+@media print {
+  html[data-fyv-printing] body * {
+    visibility: hidden !important;
+  }
+
+  html[data-fyv-printing] body [data-fyv-host] {
+    visibility: visible !important;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+}
+
+@page {
+  margin: 0.75in;
+}

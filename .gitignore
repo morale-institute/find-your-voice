@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.DS_Store
+*.log
+
+# Local preview settings and anything you keep beside them
+.env
+.env.*
+!.env.example
+local/
+
+# A global gitignore may hide this; the local preview needs it.
+!docker-compose.yml

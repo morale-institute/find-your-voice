@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "id": "example-library-hours",
+  "eyebrow": "Example campaign",
+  "title": "Ask the city council to keep the library open later",
+  "summary": "A made-up campaign that shows every part of a template. Exampleville, its council and its library are fictional.",
+  "recipient": {
+    "label": "Who you're writing to",
+    "hint": "Pick the council, or the member for your ward.",
+    "placeholder": "Choose one",
+    "options": [
+      {
+        "id": "council",
+        "label": "Exampleville City Council (all members)",
+        "name": "Exampleville City Council",
+        "email": "council@example.org"
+      },
+      {
+        "id": "ward-3",
+        "label": "Council member for Ward 3",
+        "name": "Council Member Example",
+        "email": "ward3@example.org",
+        "phone": "555-0100"
+      }
+    ]
+  },
+  "roles": [
+    { "id": "resident", "label": "A resident", "phrase": "a resident" },
+    { "id": "student", "label": "A student", "phrase": "a student" },
+    { "id": "parent", "label": "A parent or caregiver", "phrase": "a parent" },
+    { "id": "worker", "label": "Someone who works nearby", "phrase": "someone who works in the area" }
+  ],
+  "sources": [
+    {
+      "id": "annual-report",
+      "title": "Exampleville Public Library annual report (example)",
+      "url": "https://example.org/library/annual-report",
+      "checkedAt": "2026-01-15"
+    },
+    {
+      "id": "budget",
+      "title": "Exampleville proposed budget, page 42 (example)",
+      "url": "https://example.org/budget",
+      "checkedAt": "2026-01-15"
+    }
+  ],
+  "points": [
+    {
+      "id": "evening-use",
+      "text": "Evening visits made up a third of the library's visits last year.",
+      "status": "checked",
+      "sources": ["annual-report"],
+      "selected": true
+    },
+    {
+      "id": "cost",
+      "text": "Two more evening hours on weekdays would cost less than one percent of the library's budget.",
+      "status": "checked",
+      "sources": ["budget"],
+      "selected": true
+    },
+    {
+      "id": "study",
+      "text": "Students use the library to study after school, when many homes are noisy or crowded.",
+      "status": "organizer"
+    },
+    {
+      "id": "unverified-example",
+      "text": "This point has no source yet, so it is hidden from the public and never used in a letter.",
+      "status": "unverified"
+    }
+  ],
+  "asks": [
+    {
+      "id": "extend",
+      "label": "Keep the library open until 8 pm on weekdays",
+      "text": "I ask you to fund weekday opening until 8 pm in this year's budget.",
+      "default": true
+    },
+    {
+      "id": "review",
+      "label": "Review the opening hours this year",
+      "text": "I ask you to review the library's opening hours before the budget vote."
+    }
+  ],
+  "story": {
+    "prompt": "What does the library mean to you? A sentence or two is enough.",
+    "guidance": "Keep it to things you're happy to have read aloud or published.",
+    "placeholder": "I use the library after work to…",
+    "maxWords": 120
+  },
+  "formats": [
+    {
+      "id": "email",
+      "kind": "email",
+      "label": "Email",
+      "hint": "A short letter to the council.",
+      "time": "About 5 minutes",
+      "subject": "Library opening hours",
+      "includeSources": true,
+      "body": "Dear {{recipient}},\n\nMy name is {{name}} and I'm {{role}} in Exampleville.\n\n{{points}}\n\n{{story}}\n\n{{ask}} Thank you for your time.{{#contact}} You can reach me at {{contact}}.{{/contact}}\n\nSincerely,\n{{name}}"
+    },
+    {
+      "id": "letter",
+      "kind": "letter",
+      "label": "Printed letter",
+      "hint": "To post or hand in at a meeting.",
+      "time": "About 5 minutes",
+      "includeSources": true,
+      "body": "{{name}}\n{{#contact}}{{contact}}\n{{/contact}}{{date}}\n\n{{recipient}}\n\nDear {{recipient}},\n\nMy name is {{name}} and I'm {{role}} in Exampleville.\n\n{{points}}\n\n{{story}}\n\n{{ask}} Thank you for your time.\n\nSincerely,\n\n\n{{name}}"
+    },
+    {
+      "id": "call",
+      "kind": "call",
+      "label": "Phone call",
+      "hint": "A short script, for a person or a voicemail.",
+      "time": "About 2 minutes",
+      "maxPoints": 2,
+      "body": "Hi, my name is {{name}}. I'm {{role}} in Exampleville, calling about the library's opening hours.\n\n{{points}}\n\n{{ask}}{{#contact}} You can reach me at {{contact}}.{{/contact}} Thank you."
+    },
+    {
+      "id": "comment",
+      "kind": "speech",
+      "label": "Public comment",
+      "hint": "To read aloud at a council meeting, about 2 minutes.",
+      "time": "About 10 minutes to prepare",
+      "body": "My name is {{name}}, and I'm {{role}} in Exampleville.\n\n{{points}}\n\n{{story}}\n\n{{ask}}"
+    },
+    {
+      "id": "op-ed",
+      "kind": "op-ed",
+      "label": "Letter to the editor",
+      "hint": "For a local paper, about 200 words.",
+      "time": "About 15 minutes",
+      "wordLimit": 200,
+      "includeSources": true,
+      "body": "To the editor:\n\n{{points:first}}\n\n{{story}}\n\n{{points:rest}} The council should keep the library open later.\n\n{{name}}, Exampleville"
+    }
+  ]
+}

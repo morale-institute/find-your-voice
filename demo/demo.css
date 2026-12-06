@@ -1,0 +1,49 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+.preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  background: #111;
+  color: #fff;
+  font-size: 0.875rem;
+}
+.preview-name {
+  margin: 0;
+  font-weight: 600;
+}
+.preview-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+.preview-controls select {
+  margin-left: 0.375rem;
+  min-height: 2rem;
+}
+.preview-problems,
+.preview-warnings {
+  margin: 1rem 1.5rem 0;
+  padding: 0.75rem 1rem 0.75rem 2rem;
+  border: 2px dashed #000;
+  background: #fff;
+}
+.preview-problems h2 {
+  margin: 0 0 0.25rem -1rem;
+  font-size: 1rem;
+}
+.preview-main {
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+.preview-controls select {
+  color: #000;
+  background: #fff;
+}
