@@ -3,6 +3,8 @@
  * reword or translate. `{n}`-style holes are filled in by `fmt`.
  */
 export const defaultStrings = {
+  headingCampaigns: 'What do you want to write about?',
+  otherCampaigns: 'Choose a different campaign',
   stepChoose: 'Choose',
   stepWho: 'Who',
   stepWrite: 'Write',

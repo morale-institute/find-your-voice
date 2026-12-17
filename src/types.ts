@@ -117,6 +117,23 @@ export interface Campaign {
   sources?: Source[];
 }
 
+/** One entry in a campaign list: enough to show it in the chooser. */
+export interface CampaignChoice {
+  /** The campaign's own id; also what `?campaign=` matches. */
+  id: string;
+  title: string;
+  eyebrow?: string;
+  summary?: string;
+  /** Same-origin URL of the campaign file. */
+  src: string;
+}
+
+/** Several campaigns on one page. People pick one, then fill in its form. */
+export interface CampaignList {
+  schema: typeof CAMPAIGN_SCHEMA;
+  campaigns: CampaignChoice[];
+}
+
 /** What one person has filled in. Kept only in their browser. */
 export interface Answers {
   format: string;

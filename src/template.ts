@@ -1,4 +1,4 @@
-import type { Answers, Campaign, Format, Point, Source } from './types';
+import type { Answers, Campaign, CampaignList, Format, Point, Source } from './types';
 import { defaultStrings, type Strings } from './strings';
 
 export interface Composed {
@@ -153,6 +153,27 @@ export function initialAnswers(campaign: Campaign): Answers {
 }
 
 /** Check a campaign file before using it. Returns a list of problems; empty means fine. */
+/** Problems in a campaign list file, as plain sentences. Empty means it's fine. */
+export function validateCampaignList(input: unknown): string[] {
+  const l = input as Partial<CampaignList> | null;
+  if (!l || typeof l !== 'object') return ['campaign list must be an object'];
+  const errors: string[] = [];
+  if (l.schema !== 1) errors.push('schema must be 1');
+  if (!Array.isArray(l.campaigns) || l.campaigns.length === 0) {
+    errors.push('campaigns needs at least one entry');
+    return errors;
+  }
+  const seen = new Set<string>();
+  l.campaigns.forEach((c, i) => {
+    for (const key of ['id', 'title', 'src'] as const) {
+      if (typeof c?.[key] !== 'string' || !c[key]) errors.push(`campaigns[${i}].${key} is required`);
+    }
+    if (c?.id && seen.has(c.id)) errors.push(`campaign id "${c.id}" is used twice`);
+    if (c?.id) seen.add(c.id);
+  });
+  return errors;
+}
+
 export function validateCampaign(input: unknown): string[] {
   const errors: string[] = [];
   const c = input as Partial<Campaign> | null;

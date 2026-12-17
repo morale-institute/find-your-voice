@@ -25,6 +25,26 @@ The stylesheet goes in the page as well as in the form: in the page it only adds
 
 Attributes: `src` (a same-origin campaign URL), `stylesheet` (defaults to `find-your-voice.css` beside the script), `storage` (`local`, `session` or `none`), `exports` (for example `print,copy`), `review` (show unverified points to organizers), `no-intro` (leave out the campaign's title and summary when the page has its own heading) and `locale`. You can also put the campaign inside the element as `<script type="application/json">…</script>`.
 
+### Several campaigns on one page
+
+Give the element a campaign list instead of a single campaign:
+
+```html
+<find-your-voice campaigns="/campaigns/index.json"></find-your-voice>
+```
+
+```json
+{
+  "schema": 1,
+  "campaigns": [
+    { "id": "library-hours", "title": "Keep the library open later", "eyebrow": "Libraries", "summary": "Ask the council to extend weekday hours.", "src": "/campaigns/library-hours.json" },
+    { "id": "park-benches", "title": "More benches in the park", "src": "/campaigns/park-benches.json" }
+  ]
+}
+```
+
+People see the campaigns as cards, pick one, and get its form with a "Choose a different campaign" button. Each `id` must match the campaign file's own `id`. The address gets `?campaign=<id>`, so a link or QR code can open one campaign directly. Change the parameter's name with `param`, or use `mountChooser()` with `param: null` to leave the address alone. A list with one campaign goes straight to its form. Each campaign keeps its own draft.
+
 ## Use it from npm
 
 ```js
@@ -74,7 +94,7 @@ A campaign is one JSON file. [`campaigns/example-library-hours.json`](campaigns/
 - `story`: the prompt for the person's own words.
 - `formats`: one template per way of reaching out. Tokens are `{{name}} {{recipient}} {{role}} {{contact}} {{date}} {{story}} {{ask}} {{title}} {{points}} {{points:list}} {{points:first}} {{points:rest}}`. `{{#contact}}…{{/contact}}` keeps its text only when filled in; `{{^contact}}…{{/contact}}` only when empty. `maxPoints`, `wordLimit` and `includeSources` are optional.
 
-Check a file with `npm run build && node scripts/validate.mjs path/to/campaign.json`.
+Check a file with `npm run build && node scripts/validate.mjs path/to/campaign.json`. It checks campaign lists too.
 
 ## Preview your own campaigns locally
 

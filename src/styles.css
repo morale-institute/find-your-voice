@@ -55,6 +55,17 @@
   font-size: 0.875rem;
 }
 
+.fyv-back {
+  margin-inline-end: auto;
+}
+
+.fyv-campaign-eyebrow {
+  color: var(--_muted);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 .fyv-saved {
   padding: 0.375rem 0.75rem;
   border: 1px solid var(--_ink);

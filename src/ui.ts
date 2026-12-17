@@ -23,6 +23,8 @@ export interface MountOptions {
   /** Show the campaign's eyebrow, title and summary above the first step. Default true; turn off when the page has its own heading. */
   intro?: boolean;
   locale?: string;
+  /** A button at the start of the top bar, e.g. back to a list of campaigns. */
+  back?: { label: string; onClick: () => void };
   onChange?: (answers: Answers, composed: Composed) => void;
 }
 
@@ -134,6 +136,9 @@ class Form {
       h(
         'div',
         { class: 'fyv-bar' },
+        options.back
+          ? h('button', { class: 'fyv-button fyv-quiet fyv-back', attrs: { type: 'button' }, on: { click: options.back.onClick } }, options.back.label)
+          : null,
         this.status,
         h('button', { class: 'fyv-button fyv-quiet', attrs: { type: 'button' }, on: { click: () => this.reset() } }, s.clear),
       ),
