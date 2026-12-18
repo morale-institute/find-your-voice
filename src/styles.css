@@ -439,6 +439,14 @@ textarea {
   gap: 0.5rem;
 }
 
+.fyv-role-other {
+  margin-top: 0.75rem;
+}
+
+.fyv-role-other[hidden] {
+  display: none;
+}
+
 .fyv-chip input,
 .fyv-point input {
   position: absolute;

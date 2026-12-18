@@ -37,6 +37,8 @@ export const KNOWN_TOKENS = [
   'points',
 ] as const;
 const POINT_MODIFIERS = ['list', 'first', 'rest'];
+/** The id of the "Something else" role choice. */
+export const OTHER_ROLE = 'other';
 
 /** The points a person picked that can be used: never unverified ones. */
 export function usablePoints(campaign: Campaign, answers: Answers, format?: Format): Point[] {
@@ -62,7 +64,10 @@ export function compose(campaign: Campaign, answers: Answers, options: ComposeOp
   const s = { ...defaultStrings, ...options.strings };
   const format = findFormat(campaign, answers.format);
   const points = usablePoints(campaign, answers, format);
-  const role = campaign.roles?.find((r) => r.id === answers.role)?.phrase ?? s.placeholderRole;
+  const role =
+    answers.role === OTHER_ROLE && campaign.roleOther
+      ? answers.roleOther?.trim() || s.placeholderRole
+      : (campaign.roles?.find((r) => r.id === answers.role)?.phrase ?? s.placeholderRole);
   const ask = (campaign.asks.find((a) => a.id === answers.ask) ?? campaign.asks[0])?.text ?? '';
   const date = new Intl.DateTimeFormat(options.locale, { dateStyle: 'long' }).format(
     options.date ?? new Date(),
@@ -199,6 +204,10 @@ export function validateCampaign(input: unknown): string[] {
       seen.add(id);
     }
   };
+  if (campaign.roleOther && !campaign.roles?.length) errors.push('roleOther needs roles');
+  if (campaign.roleOther && campaign.roles?.some((r) => r.id === OTHER_ROLE)) {
+    errors.push(`role id "${OTHER_ROLE}" is kept for roleOther; rename that role`);
+  }
   unique('format', campaign.formats.map((f) => f.id));
   unique('point', campaign.points.map((p) => p.id));
   unique('ask', campaign.asks.map((a) => a.id));

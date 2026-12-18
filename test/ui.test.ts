@@ -147,6 +147,22 @@ describe('<find-your-voice>', () => {
     expect(count?.textContent).toMatch(/untick a point or shorten your words/);
   });
 
+  it('offers "Something else" with a box people fill in, shown only when chosen', async () => {
+    const el = host();
+    await mount(el, { campaign: example(), storage: 'none' });
+    const root = el.shadowRoot!;
+    button(root, 'Next: who').click();
+    const box = root.querySelector<HTMLElement>('.fyv-role-other')!;
+    expect(box.hidden).toBe(true);
+    const other = [...root.querySelectorAll<HTMLInputElement>('.fyv-chip input')].find((i) => i.value === 'other')!;
+    expect(other.labels?.[0]?.textContent).toBe('Something else');
+    other.checked = true;
+    other.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(box.hidden).toBe(false);
+    type(box.querySelector('input')!, 'a nurse in Tacoma');
+    expect(root.querySelector('.fyv-letter')?.textContent).toContain("I'm a nurse in Tacoma");
+  });
+
   it('mounts from an inline JSON campaign', async () => {
     defineElement();
     const el = document.createElement('find-your-voice');

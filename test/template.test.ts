@@ -129,3 +129,19 @@ describe('postcard format', () => {
     ]);
   });
 });
+
+describe('roleOther', () => {
+  it('uses what people type for {{role}}, or the placeholder when empty', () => {
+    const c = example();
+    expect(compose(c, filled(c, { role: 'other', roleOther: ' a nurse in Tacoma ' })).body).toContain("I'm a nurse in Tacoma");
+    expect(compose(c, filled(c, { role: 'other', roleOther: '' })).body).toContain("I'm a member of the community");
+  });
+
+  it('needs roles, and keeps the id "other" for itself', () => {
+    const c = example();
+    c.roles![0]!.id = 'other';
+    expect(validateCampaign(c)).toContain('role id "other" is kept for roleOther; rename that role');
+    delete c.roles;
+    expect(validateCampaign(c)).toContain('roleOther needs roles');
+  });
+});

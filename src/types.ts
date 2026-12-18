@@ -118,6 +118,12 @@ export interface Campaign {
   summary?: string;
   recipient: RecipientSpec;
   roles?: Role[];
+  /**
+   * Add a "Something else" choice after the roles, with a box where people
+   * describe themselves. What they type stands in for {{role}}, so ask for a
+   * phrase that finishes "I'm…". Needs `roles`; its choice uses the id "other".
+   */
+  roleOther?: { label?: string; prompt?: string; placeholder?: string };
   points: Point[];
   asks: Ask[];
   story?: StorySpec;
@@ -150,6 +156,8 @@ export interface Answers {
   name: string;
   contact: string;
   role?: string;
+  /** What they typed for "Something else", when `role` is "other". */
+  roleOther?: string;
   points: string[];
   story: string;
   ask?: string;

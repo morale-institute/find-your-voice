@@ -2,7 +2,7 @@ import { append, clear, h, uid } from './dom';
 import { copyText, downloadText, fileName, mailtoHref, printLetter } from './exporters';
 import { createStore, type Store } from './storage';
 import { defaultStrings, fmt, type Strings } from './strings';
-import { compose, countWords, findFormat, initialAnswers, validateCampaign, type Composed } from './template';
+import { compose, countWords, findFormat, initialAnswers, OTHER_ROLE, validateCampaign, type Composed } from './template';
 import { applyTheme, checkTheme } from './theme';
 import type { Answers, Brand, Campaign, ExportKind, StorageMode, Theme } from './types';
 
@@ -379,6 +379,10 @@ class Form {
 
     if (c.roles?.length) {
       const group = uid('role');
+      const choices = [...c.roles.map((r) => ({ id: r.id, label: r.label }))];
+      if (c.roleOther) choices.push({ id: OTHER_ROLE, label: c.roleOther.label ?? s.roleOtherLabel });
+      const other = c.roleOther ? this.roleOtherField(c.roleOther) : null;
+      if (other) other.hidden = a.role !== OTHER_ROLE;
       section.append(
         h(
           'fieldset',
@@ -387,7 +391,7 @@ class Form {
           h(
             'div',
             { class: 'fyv-chips' },
-            ...c.roles.map((r) => {
+            ...choices.map((r) => {
               const id = uid('role-opt');
               return h(
                 'span',
@@ -395,12 +399,18 @@ class Form {
                 h('input', {
                   attrs: { type: 'radio', id, name: group, value: r.id },
                   props: { checked: r.id === a.role },
-                  on: { change: () => this.set({ role: r.id }) },
+                  on: {
+                    change: () => {
+                      this.set({ role: r.id });
+                      if (other) other.hidden = r.id !== OTHER_ROLE;
+                    },
+                  },
                 }),
                 h('label', { attrs: { for: id } }, r.label),
               );
             }),
           ),
+          other,
         ),
       );
     }
@@ -612,6 +622,24 @@ class Form {
       this.printView.append(h('p', { class: 'fyv-print-footer' }, this.options.brand.printFooter));
     }
     this.options.onChange?.(this.answers, composed);
+  }
+
+  /** The box for "Something else": a phrase that finishes "I'm…". */
+  private roleOtherField(spec: NonNullable<Campaign['roleOther']>): HTMLElement {
+    const id = uid('role-other');
+    const hint = uid('role-other-hint');
+    return h(
+      'div',
+      { class: 'fyv-field fyv-role-other' },
+      h('label', { attrs: { for: id } }, spec.prompt ?? this.s.roleOtherPrompt),
+      h('input', {
+        class: 'fyv-input',
+        attrs: { id, type: 'text', placeholder: spec.placeholder ?? this.s.roleOtherPlaceholder, 'aria-describedby': hint },
+        props: { value: this.answers.roleOther ?? '' },
+        on: { input: (e) => this.set({ roleOther: (e.target as HTMLInputElement).value }) },
+      }),
+      h('p', { class: 'fyv-hint', attrs: { id: hint } }, this.s.roleOtherHint),
+    );
   }
 
   /** The recipient's name, then their postal address if the campaign gives one. */

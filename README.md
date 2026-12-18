@@ -89,6 +89,7 @@ A campaign is one JSON file. [`campaigns/example-library-hours.json`](campaigns/
 
 - `recipient`: who it goes to, as a fixed list (with optional email for "Open in my email app") or a free-text field.
 - `roles`: how people describe themselves ("a parent"), used in sentences.
+- `roleOther`: adds a "Something else" choice after the roles, with a box where people describe themselves in their own words ("a nurse in Tacoma"). What they type stands in for `{{role}}`. Optional `label`, `prompt` and `placeholder`; `{}` uses the defaults. Its choice uses the id `other`, so no role may.
 - `sources` and `points`: each point is a sentence or two with a `status` (`checked` needs at least one source; `organizer` is the organization's own statement; `unverified` is held back).
 - `asks`: what people can ask for.
 - `story`: the prompt for the person's own words.
