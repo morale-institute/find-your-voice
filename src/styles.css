@@ -77,7 +77,8 @@
 }
 
 .fyv-campaign-eyebrow {
-  color: var(--_muted);
+  /* Follows the card's own colour, so it reads on a dark selected card too. */
+  opacity: 0.8;
   font-size: 0.875rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -175,7 +176,14 @@ textarea {
   gap: 0.5rem;
 }
 
+/* Wide screens: form and preview side by side, the preview nearly half. */
 @media (min-width: 60rem) {
+  .fyv-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 2rem;
+  }
+
   .fyv-preview {
     position: sticky;
     top: 1rem;
@@ -218,8 +226,9 @@ textarea {
 
 /* Postcard: message left, stamp and address right, on a cream card in a
    handwriting font. At least 6 x 4 in proportions; on screen it grows to fit
-   the text. Theme with --fyv-postcard-paper, --fyv-postcard-ink and
-   --fyv-postcard-font; the default font stack uses fonts already on the device. */
+   the text. Theme with --fyv-postcard-paper, --fyv-postcard-ink,
+   --fyv-postcard-font and --fyv-postcard-size; the default font stack uses
+   fonts already on the device. */
 .fyv-letter.fyv-postcard {
   /* auto, not 0: lets the card grow past 3:2 when the text needs it. */
   min-height: auto;
@@ -241,8 +250,8 @@ textarea {
     'Comic Neue',
     cursive
   );
-  font-size: 1.0625rem;
-  line-height: 1.3;
+  font-size: var(--fyv-postcard-size, 1.0625rem);
+  line-height: 1.2;
 }
 
 .fyv-postcard-message {

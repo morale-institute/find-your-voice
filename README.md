@@ -80,8 +80,14 @@ Set any of these on the element or an ancestor:
 | `--fyv-radius`       | Corner radius                         | `12px`      |
 | `--fyv-font-heading` | Headings                              | body font   |
 | `--fyv-font-body`    | Everything else                       | system-ui   |
+| `--fyv-postcard-paper` | The postcard                        | `#fffdf6`   |
+| `--fyv-postcard-ink` | Text on the postcard                  | `#1a1a1a`   |
+| `--fyv-postcard-font` | The postcard's handwriting           | device handwriting fonts |
+| `--fyv-postcard-size` | The postcard's text size             | `1.0625rem` |
 
 Text sits in `--fyv-ink` on every other colour, so pick brand and action colours that keep 4.5:1 with it.
+
+The campaign chooser also exposes [CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/::part) for the page to style: `campaigns` (the section), `campaigns-heading`, `campaign` (each card) and `campaign-selected` (the open one). For example, `find-your-voice::part(campaign-selected) { background: #000; color: #fff; }`.
 
 ## Write a campaign
 

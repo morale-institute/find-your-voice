@@ -88,6 +88,11 @@ describe('mountChooser', () => {
     expect(chooser.current?.campaign.id).toBe('park-benches');
     expect([...root.querySelectorAll('.fyv-campaign')].map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
     expect(root.querySelector('.fyv-back')).toBeNull();
+    expect([...root.querySelectorAll('.fyv-campaign')].map((b) => b.getAttribute('part'))).toEqual([
+      'campaign',
+      'campaign campaign-selected',
+    ]);
+    expect(root.querySelector('.fyv-picker')?.getAttribute('part')).toBe('campaigns');
     expect(root.activeElement?.textContent).toBe('How do you want to reach them?');
 
     button(root, 'Keep the library open later').click();
