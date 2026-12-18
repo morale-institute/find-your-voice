@@ -59,6 +59,23 @@
   margin-inline-end: auto;
 }
 
+.fyv-campaigns.is-buttons {
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.fyv-campaigns.is-buttons .fyv-campaign {
+  padding: 1.25rem 1.5rem;
+  border-width: 2px;
+  font-size: 1.0625rem;
+}
+
+.fyv-campaigns.is-buttons .fyv-format-name {
+  font-family: var(--_font-head);
+  font-size: 1.375rem;
+  line-height: 1.15;
+}
+
 .fyv-campaign-eyebrow {
   color: var(--_muted);
   font-size: 0.875rem;

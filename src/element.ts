@@ -10,7 +10,8 @@ import type { Campaign, ExportKind, StorageMode } from './types';
  * (boolean: the page supplies its own heading), locale.
  * Or put the campaign inside as <script type="application/json">…</script>.
  * For several campaigns on one page, give `campaigns` (a same-origin campaign
- * list URL) instead of `src`; `param` names the query parameter that opens one
+ * list URL) instead of `src`; `buttons-up-to` (default 4) is how many campaigns
+ * stay as large buttons above the form; `param` names the query parameter that opens one
  * directly (default "campaign").
  * Theme it from the page's CSS with the --fyv-* custom properties.
  * Fires `fyv-ready` with the Controller once mounted (the ChooserController
@@ -53,7 +54,13 @@ function makeElementClass(): CustomElementConstructor {
       const list = this.getAttribute('campaigns');
       if (list) {
         const { back: _back, ...extra } = this.options;
-        mountChooser(this, { ...shared, ...extra, campaigns: list, param: this.getAttribute('param') ?? undefined })
+        mountChooser(this, {
+          ...shared,
+          ...extra,
+          campaigns: list,
+          param: this.getAttribute('param') ?? undefined,
+          buttonsUpTo: this.hasAttribute('buttons-up-to') ? Number(this.getAttribute('buttons-up-to')) : undefined,
+        })
           .then((chooser) => {
             this.chooser = chooser;
             this.dispatchEvent(new CustomEvent('fyv-ready', { detail: chooser }));

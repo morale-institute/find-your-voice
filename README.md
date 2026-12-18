@@ -43,7 +43,7 @@ Give the element a campaign list instead of a single campaign:
 }
 ```
 
-People see the campaigns as cards, pick one, and get its form with a "Choose a different campaign" button. Each `id` must match the campaign file's own `id`. The address gets `?campaign=<id>`, so a link or QR code can open one campaign directly. Change the parameter's name with `param`, or use `mountChooser()` with `param: null` to leave the address alone. A list with one campaign goes straight to its form. Each campaign keeps its own draft.
+People see the campaigns as cards and pick one. With up to four campaigns, the cards are large buttons that stay above the form, with the open one marked, so people can switch with one click. With more, the cards give way to the form, which gets a "Choose a different campaign" button. Change the cut-off with `buttons-up-to` (`buttonsUpTo` in `mountChooser()`). Each `id` must match the campaign file's own `id`. The address gets `?campaign=<id>`, so a link or QR code can open one campaign directly. Change the parameter's name with `param`, or use `mountChooser()` with `param: null` to leave the address alone. A list with one campaign goes straight to its form. Each campaign keeps its own draft.
 
 ## Use it from npm
 

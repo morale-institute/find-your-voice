@@ -25,6 +25,8 @@ export interface MountOptions {
   locale?: string;
   /** A button at the start of the top bar, e.g. back to a list of campaigns. */
   back?: { label: string; onClick: () => void };
+  /** An element shown above the form, e.g. the campaign buttons. */
+  lead?: HTMLElement;
   onChange?: (answers: Answers, composed: Composed) => void;
 }
 
@@ -133,6 +135,7 @@ class Form {
     this.root = h(
       'div',
       { class: 'fyv' },
+      options.lead ?? null,
       h(
         'div',
         { class: 'fyv-bar' },

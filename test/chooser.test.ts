@@ -50,9 +50,9 @@ afterEach(() => {
 });
 
 describe('mountChooser', () => {
-  it('lists the campaigns, opens one, and goes back to the list', async () => {
+  it('past buttonsUpTo, lists the campaigns, opens one, and goes back to the list', async () => {
     const el = host();
-    const chooser = await mountChooser(el, { campaigns: list });
+    const chooser = await mountChooser(el, { campaigns: list, buttonsUpTo: 1 });
     const root = el.shadowRoot!;
     expect(root.querySelector('.fyv-h2')?.textContent).toBe('What do you want to write about?');
     const cards = root.querySelectorAll('.fyv-campaign');
@@ -75,12 +75,36 @@ describe('mountChooser', () => {
     expect(new URL(location.href).searchParams.has('campaign')).toBe(false);
   });
 
+  it('keeps up to four campaigns as large buttons above the form', async () => {
+    const el = host();
+    const chooser = await mountChooser(el, { campaigns: list });
+    const root = el.shadowRoot!;
+    expect(root.querySelector('.fyv-campaigns.is-buttons')).not.toBeNull();
+    expect([...root.querySelectorAll('.fyv-campaign')].map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false']);
+
+    button(root, 'More benches').click();
+    await tick();
+    await tick();
+    expect(chooser.current?.campaign.id).toBe('park-benches');
+    expect([...root.querySelectorAll('.fyv-campaign')].map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+    expect(root.querySelector('.fyv-back')).toBeNull();
+    expect(root.activeElement?.textContent).toBe('How do you want to reach them?');
+
+    button(root, 'Keep the library open later').click();
+    await tick();
+    await tick();
+    expect(chooser.current?.campaign.id).toBe('example-library-hours');
+    expect(root.querySelector('.fyv-campaign.is-selected')?.textContent).toContain('Libraries');
+    expect(new URL(location.href).searchParams.get('campaign')).toBe('example-library-hours');
+  });
+
   it('opens the campaign named in the address, for links and QR codes', async () => {
     history.replaceState(null, '', '/write?campaign=example-library-hours');
     const el = host();
     const chooser = await mountChooser(el, { campaigns: '/c/list.json' });
     expect(chooser.current?.campaign.id).toBe('example-library-hours');
-    expect(el.shadowRoot!.querySelector('.fyv-back')?.textContent).toBe('Choose a different campaign');
+    const pressed = el.shadowRoot!.querySelector('.fyv-campaign[aria-pressed="true"]');
+    expect(pressed?.textContent).toContain('Keep the library open later');
   });
 
   it('shows the list when the address names an unknown campaign', async () => {

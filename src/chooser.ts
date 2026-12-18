@@ -4,7 +4,7 @@ import { validateCampaignList } from './template';
 import { mount, type Controller, type MountOptions } from './ui';
 import type { CampaignChoice, CampaignList } from './types';
 
-export interface ChooserOptions extends Omit<MountOptions, 'campaign' | 'back'> {
+export interface ChooserOptions extends Omit<MountOptions, 'campaign' | 'back' | 'lead'> {
   /** The list, or a same-origin URL to fetch it from. */
   campaigns: CampaignList | string;
   /**
@@ -13,6 +13,12 @@ export interface ChooserOptions extends Omit<MountOptions, 'campaign' | 'back'> 
    * `null` leaves the address alone.
    */
   param?: string | null;
+  /**
+   * Up to this many campaigns show as large buttons that stay above the form,
+   * so people can switch with one click. More than this, and the list gives way
+   * to the form, with a button back to the list. Default 4.
+   */
+  buttonsUpTo?: number;
 }
 
 export interface ChooserController {
@@ -21,7 +27,7 @@ export interface ChooserController {
   readonly current: Controller | null;
   /** Open one campaign by id. */
   choose(id: string): Promise<void>;
-  /** Go back to the list. */
+  /** Close the open campaign and show only the list. */
   showList(): void;
   destroy(): void;
 }
@@ -50,6 +56,7 @@ export async function mountChooser(target: HTMLElement | string, options: Choose
   }
 
   const single = list.campaigns.length === 1;
+  const asButtons = !single && list.campaigns.length <= (options.buttonsUpTo ?? 4);
   let current: Controller | null = null;
 
   const setParam = (id: string | null): void => {
@@ -60,8 +67,24 @@ export async function mountChooser(target: HTMLElement | string, options: Choose
     history.replaceState(history.state, '', url);
   };
 
-  const focusHeading = (): void => {
-    shadow.querySelector<HTMLElement>('.fyv-h2')?.focus();
+  /** The list heading, or with `form` the open form's first heading. */
+  const focusHeading = (form = false): void => {
+    const headings = shadow.querySelectorAll<HTMLElement>('.fyv-h2');
+    headings[form && asButtons ? 1 : 0]?.focus();
+  };
+
+  /** The heading and campaign cards; `selected` marks the open one. */
+  const picker = (selected: string | null): HTMLElement => {
+    const grid = h('div', { class: asButtons ? 'fyv-formats fyv-campaigns is-buttons' : 'fyv-formats fyv-campaigns' });
+    for (const c of list.campaigns) {
+      grid.append(card(c, asButtons ? c.id === selected : null, () => void choose(c.id, true)));
+    }
+    return h(
+      'section',
+      { class: 'fyv-section fyv-picker', attrs: { 'aria-label': s.headingCampaigns } },
+      h('h2', { class: 'fyv-h2', attrs: { tabindex: '-1' } }, s.headingCampaigns),
+      grid,
+    );
   };
 
   const showList = (focus = true): void => {
@@ -70,15 +93,7 @@ export async function mountChooser(target: HTMLElement | string, options: Choose
     setParam(null);
     clear(shadow);
     if (options.stylesheet) shadow.append(h('link', { attrs: { rel: 'stylesheet', href: options.stylesheet } }));
-    const grid = h('div', { class: 'fyv-formats fyv-campaigns' });
-    for (const c of list.campaigns) grid.append(card(c, () => void choose(c.id, true)));
-    shadow.append(
-      h(
-        'div',
-        { class: 'fyv' },
-        h('section', { class: 'fyv-section' }, h('h2', { class: 'fyv-h2', attrs: { tabindex: '-1' } }, s.headingCampaigns), grid),
-      ),
-    );
+    shadow.append(h('div', { class: 'fyv' }, picker(null)));
     if (focus) focusHeading();
   };
 
@@ -90,10 +105,11 @@ export async function mountChooser(target: HTMLElement | string, options: Choose
     current = await mount(host, {
       ...rest,
       campaign: entry.src,
-      back: single ? undefined : { label: s.otherCampaigns, onClick: () => showList() },
+      back: single || asButtons ? undefined : { label: s.otherCampaigns, onClick: () => showList() },
+      lead: asButtons ? picker(id) : undefined,
     });
     setParam(id);
-    if (focus) focusHeading();
+    if (focus) focusHeading(true);
   };
 
   const wanted = param ? new URLSearchParams(window.location.search).get(param) : null;
@@ -116,10 +132,13 @@ export async function mountChooser(target: HTMLElement | string, options: Choose
   };
 }
 
-function card(c: CampaignChoice, onClick: () => void): HTMLButtonElement {
+/** A campaign card. `pressed` is null for a plain list, or whether it's the open one. */
+function card(c: CampaignChoice, pressed: boolean | null, onClick: () => void): HTMLButtonElement {
+  const attrs: Record<string, string> = { type: 'button' };
+  if (pressed !== null) attrs['aria-pressed'] = String(pressed);
   return h(
     'button',
-    { class: 'fyv-card fyv-campaign', attrs: { type: 'button' }, on: { click: onClick } },
+    { class: pressed ? 'fyv-card fyv-campaign is-selected' : 'fyv-card fyv-campaign', attrs, on: { click: onClick } },
     c.eyebrow ? h('span', { class: 'fyv-campaign-eyebrow' }, c.eyebrow) : null,
     h('span', { class: 'fyv-format-name' }, c.title),
     c.summary ? h('span', {}, c.summary) : null,
