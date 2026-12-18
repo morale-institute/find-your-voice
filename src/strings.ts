@@ -3,6 +3,8 @@
  * reword or translate. `{n}`-style holes are filled in by `fmt`.
  */
 export const defaultStrings = {
+  headingCampaigns: 'What do you want to write about?',
+  otherCampaigns: 'Choose a different campaign',
   stepChoose: 'Choose',
   stepWho: 'Who',
   stepWrite: 'Write',
@@ -19,6 +21,10 @@ export const defaultStrings = {
   nameLabel: 'Your name',
   namePlaceholder: 'First and last name',
   roleLegend: "You're writing as",
+  roleOtherLabel: 'Something else',
+  roleOtherPrompt: 'Describe yourself in a few words',
+  roleOtherHint: 'It finishes the sentence “I’m…”, for example “a nurse in Tacoma”.',
+  roleOtherPlaceholder: 'a nurse in Tacoma',
   contactLabel: 'How they can reach you (optional)',
   contactPlaceholder: 'Phone or email',
   contactHint: 'Only goes into your letter. Nothing you type leaves this browser unless you send it.',
@@ -31,6 +37,10 @@ export const defaultStrings = {
   previewHeading: 'Preview: {format}',
   previewWords: '{n} words',
   previewWordsOf: '{n} words (aim for {max})',
+  previewCharsOf: '{n} of about {max} characters',
+  previewCharsOver: '{n} characters. About {max} fit, so untick a point or shorten your words.',
+  postcardStamp: 'Stamp',
+  postcardAddress: 'Address side',
   stillToFill: 'Still to fill in: {list}',
   missingName: 'your name',
   missingRecipient: 'who it goes to',

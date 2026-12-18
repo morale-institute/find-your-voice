@@ -2,7 +2,7 @@ import { append, clear, h, uid } from './dom';
 import { copyText, downloadText, fileName, mailtoHref, printLetter } from './exporters';
 import { createStore, type Store } from './storage';
 import { defaultStrings, fmt, type Strings } from './strings';
-import { compose, countWords, findFormat, initialAnswers, validateCampaign, type Composed } from './template';
+import { compose, countWords, findFormat, initialAnswers, OTHER_ROLE, validateCampaign, type Composed } from './template';
 import { applyTheme, checkTheme } from './theme';
 import type { Answers, Brand, Campaign, ExportKind, StorageMode, Theme } from './types';
 
@@ -23,6 +23,10 @@ export interface MountOptions {
   /** Show the campaign's eyebrow, title and summary above the first step. Default true; turn off when the page has its own heading. */
   intro?: boolean;
   locale?: string;
+  /** A button at the start of the top bar, e.g. back to a list of campaigns. */
+  back?: { label: string; onClick: () => void };
+  /** An element shown above the form, e.g. the campaign buttons. */
+  lead?: HTMLElement;
   onChange?: (answers: Answers, composed: Composed) => void;
 }
 
@@ -131,9 +135,13 @@ class Form {
     this.root = h(
       'div',
       { class: 'fyv' },
+      options.lead ?? null,
       h(
         'div',
         { class: 'fyv-bar' },
+        options.back
+          ? h('button', { class: 'fyv-button fyv-quiet fyv-back', attrs: { type: 'button' }, on: { click: options.back.onClick } }, options.back.label)
+          : null,
         this.status,
         h('button', { class: 'fyv-button fyv-quiet', attrs: { type: 'button' }, on: { click: () => this.reset() } }, s.clear),
       ),
@@ -371,6 +379,10 @@ class Form {
 
     if (c.roles?.length) {
       const group = uid('role');
+      const choices = [...c.roles.map((r) => ({ id: r.id, label: r.label }))];
+      if (c.roleOther) choices.push({ id: OTHER_ROLE, label: c.roleOther.label ?? s.roleOtherLabel });
+      const other = c.roleOther ? this.roleOtherField(c.roleOther) : null;
+      if (other) other.hidden = a.role !== OTHER_ROLE;
       section.append(
         h(
           'fieldset',
@@ -379,7 +391,7 @@ class Form {
           h(
             'div',
             { class: 'fyv-chips' },
-            ...c.roles.map((r) => {
+            ...choices.map((r) => {
               const id = uid('role-opt');
               return h(
                 'span',
@@ -387,12 +399,18 @@ class Form {
                 h('input', {
                   attrs: { type: 'radio', id, name: group, value: r.id },
                   props: { checked: r.id === a.role },
-                  on: { change: () => this.set({ role: r.id }) },
+                  on: {
+                    change: () => {
+                      this.set({ role: r.id });
+                      if (other) other.hidden = r.id !== OTHER_ROLE;
+                    },
+                  },
                 }),
                 h('label', { attrs: { for: id } }, r.label),
               );
             }),
           ),
+          other,
         ),
       );
     }
@@ -582,18 +600,53 @@ class Form {
     const composed = this.composed();
     const s = this.s;
     this.previewTitle.textContent = fmt(s.previewHeading, { format: composed.format.label });
-    this.previewWords.textContent = composed.format.wordLimit
-      ? fmt(s.previewWordsOf, { n: composed.words, max: composed.format.wordLimit })
-      : fmt(s.previewWords, { n: composed.words });
-    clear(this.previewBody);
-    append(this.previewBody, letterNodes(composed, s));
+    const { charLimit, wordLimit } = composed.format;
+    const over = charLimit !== undefined && composed.chars > charLimit;
+    this.previewWords.textContent = charLimit
+      ? fmt(over ? s.previewCharsOver : s.previewCharsOf, { n: composed.chars, max: charLimit })
+      : wordLimit
+        ? fmt(s.previewWordsOf, { n: composed.words, max: wordLimit })
+        : fmt(s.previewWords, { n: composed.words });
+    this.previewWords.className = over ? 'fyv-muted fyv-over' : 'fyv-muted';
 
+    const postcard = composed.format.kind === 'postcard';
+    const address = postcard ? this.postcardAddress() : [];
+    this.previewBody.className = postcard ? 'fyv-letter fyv-postcard' : 'fyv-letter';
+    clear(this.previewBody);
+    append(this.previewBody, postcard ? postcardNodes(composed, address, s) : letterNodes(composed, s));
+
+    this.printView.className = postcard ? 'fyv-print fyv-print-postcard' : 'fyv-print';
     clear(this.printView);
-    append(this.printView, letterNodes(composed, s));
+    append(this.printView, postcard ? postcardNodes(composed, address, s) : letterNodes(composed, s));
     if (this.options.brand?.printFooter) {
       this.printView.append(h('p', { class: 'fyv-print-footer' }, this.options.brand.printFooter));
     }
     this.options.onChange?.(this.answers, composed);
+  }
+
+  /** The box for "Something else": a phrase that finishes "I'm…". */
+  private roleOtherField(spec: NonNullable<Campaign['roleOther']>): HTMLElement {
+    const id = uid('role-other');
+    const hint = uid('role-other-hint');
+    return h(
+      'div',
+      { class: 'fyv-field fyv-role-other' },
+      h('label', { attrs: { for: id } }, spec.prompt ?? this.s.roleOtherPrompt),
+      h('input', {
+        class: 'fyv-input',
+        attrs: { id, type: 'text', placeholder: spec.placeholder ?? this.s.roleOtherPlaceholder, 'aria-describedby': hint },
+        props: { value: this.answers.roleOther ?? '' },
+        on: { input: (e) => this.set({ roleOther: (e.target as HTMLInputElement).value }) },
+      }),
+      h('p', { class: 'fyv-hint', attrs: { id: hint } }, this.s.roleOtherHint),
+    );
+  }
+
+  /** The recipient's name, then their postal address if the campaign gives one. */
+  private postcardAddress(): string[] {
+    const option = this.campaign.recipient.options?.find((o) => o.id === this.answers.recipientId);
+    const name = this.answers.recipient.trim() || option?.name || '';
+    return [name, ...(option?.address ?? [])].filter(Boolean);
   }
 
   private print(): void {
@@ -642,4 +695,17 @@ function letterNodes(composed: Composed, s: Strings): Node[] {
     );
   }
   return nodes;
+}
+
+/** A postcard: the message on the left, a stamp box and the address on the right. Text only. */
+function postcardNodes(composed: Composed, address: string[], s: Strings): Node[] {
+  return [
+    h('div', { class: 'fyv-postcard-message' }, ...composed.body.split(/\n{2,}/).map((para) => h('p', {}, para))),
+    h(
+      'div',
+      { class: 'fyv-postcard-address', attrs: { 'aria-label': s.postcardAddress } },
+      h('span', { class: 'fyv-postcard-stamp', attrs: { 'aria-hidden': 'true' } }, s.postcardStamp),
+      ...address.map((line) => h('span', { class: 'fyv-postcard-line' }, line)),
+    ),
+  ];
 }

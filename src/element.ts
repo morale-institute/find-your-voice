@@ -1,3 +1,4 @@
+import { mountChooser, type ChooserController } from './chooser';
 import { mount, type Controller, type MountOptions } from './ui';
 import type { Campaign, ExportKind, StorageMode } from './types';
 
@@ -8,11 +9,18 @@ import type { Campaign, ExportKind, StorageMode } from './types';
  * (local | session | none), exports (comma list), review (boolean), no-intro
  * (boolean: the page supplies its own heading), locale.
  * Or put the campaign inside as <script type="application/json">…</script>.
+ * For several campaigns on one page, give `campaigns` (a same-origin campaign
+ * list URL) instead of `src`; `buttons-up-to` (default 4) is how many campaigns
+ * stay as large buttons above the form; `param` names the query parameter that opens one
+ * directly (default "campaign").
  * Theme it from the page's CSS with the --fyv-* custom properties.
- * Fires `fyv-ready` with the Controller once mounted.
+ * Fires `fyv-ready` with the Controller once mounted (the ChooserController
+ * when given `campaigns`).
  */
 export interface FindYourVoiceElement extends HTMLElement {
   controller: Controller | null;
+  /** Set instead of controller when the element shows a campaign list. */
+  chooser: ChooserController | null;
   /** Extra options (theme, brand, strings, onChange) set from script before it connects. */
   options: Partial<MountOptions>;
 }
@@ -29,25 +37,46 @@ export function setDefaultStylesheet(url: string | null): void {
 function makeElementClass(): CustomElementConstructor {
   return class extends HTMLElement implements FindYourVoiceElement {
     controller: Controller | null = null;
+    chooser: ChooserController | null = null;
     options: Partial<MountOptions> = {};
 
     connectedCallback(): void {
-      if (this.controller) return;
-      const inline = this.querySelector('script[type="application/json"]')?.textContent;
-      const src = this.getAttribute('src');
-      const campaign: Campaign | string | null = inline ? (JSON.parse(inline) as Campaign) : src;
-      if (!campaign) {
-        console.error('find-your-voice: give the element a src attribute or an inline JSON campaign');
-        return;
-      }
+      if (this.controller || this.chooser) return;
       const exportsAttr = this.getAttribute('exports');
-      mount(this, {
+      const shared = {
         stylesheet: this.getAttribute('stylesheet') ?? defaultStylesheet ?? undefined,
         storage: (this.getAttribute('storage') as StorageMode | null) ?? undefined,
         exports: exportsAttr ? (exportsAttr.split(',').map((x) => x.trim()) as ExportKind[]) : undefined,
         reviewMode: this.hasAttribute('review'),
         intro: !this.hasAttribute('no-intro'),
         locale: this.getAttribute('locale') ?? undefined,
+      };
+      const list = this.getAttribute('campaigns');
+      if (list) {
+        const { back: _back, ...extra } = this.options;
+        mountChooser(this, {
+          ...shared,
+          ...extra,
+          campaigns: list,
+          param: this.getAttribute('param') ?? undefined,
+          buttonsUpTo: this.hasAttribute('buttons-up-to') ? Number(this.getAttribute('buttons-up-to')) : undefined,
+        })
+          .then((chooser) => {
+            this.chooser = chooser;
+            this.dispatchEvent(new CustomEvent('fyv-ready', { detail: chooser }));
+          })
+          .catch((err: unknown) => console.error(err));
+        return;
+      }
+      const inline = this.querySelector('script[type="application/json"]')?.textContent;
+      const src = this.getAttribute('src');
+      const campaign: Campaign | string | null = inline ? (JSON.parse(inline) as Campaign) : src;
+      if (!campaign) {
+        console.error('find-your-voice: give the element a src or campaigns attribute, or an inline JSON campaign');
+        return;
+      }
+      mount(this, {
+        ...shared,
         ...this.options,
         campaign,
       })
@@ -61,6 +90,8 @@ function makeElementClass(): CustomElementConstructor {
     disconnectedCallback(): void {
       this.controller?.destroy();
       this.controller = null;
+      this.chooser?.destroy();
+      this.chooser = null;
     }
   };
 }

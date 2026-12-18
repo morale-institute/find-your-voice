@@ -1,6 +1,6 @@
 {
   "name": "find-your-voice",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "A client-side form that helps people write letters, call scripts, public comments and op-eds from an organization's templates. No backend, no tracking.",
   "license": "MIT",
   "private": true,

@@ -1,6 +1,6 @@
 # Find Your Voice
 
-A form that helps people write to the people who represent them. An organization writes a campaign once: the facts, with their sources, the asks and a template for each kind of message. People pick how they want to reach out (email, printed letter, phone call, public comment or letter to the editor), add their own story, and leave with a finished message they can print, save as PDF, copy, email or download.
+A form that helps people write to the people who represent them. An organization writes a campaign once: the facts, with their sources, the asks and a template for each kind of message. People pick how they want to reach out (email, printed letter, postcard, phone call, public comment or letter to the editor), add their own story, and leave with a finished message they can print, save as PDF, copy, email or download.
 
 - **Runs in the browser only.** No server, no accounts, no network calls beyond loading the campaign file from your own site. Drafts are kept in the browser (or not at all) and can be cleared with one button.
 - **Works under a strict Content Security Policy.** No inline scripts or styles, no third-party anything. `script-src 'self'; style-src 'self'` is enough (plus `connect-src 'self'` if the campaign is fetched).
@@ -24,6 +24,26 @@ Copy `dist/find-your-voice.iife.js` and `dist/find-your-voice.css` to your site,
 The stylesheet goes in the page as well as in the form: in the page it only adds the print rules, so printing shows the letter alone.
 
 Attributes: `src` (a same-origin campaign URL), `stylesheet` (defaults to `find-your-voice.css` beside the script), `storage` (`local`, `session` or `none`), `exports` (for example `print,copy`), `review` (show unverified points to organizers), `no-intro` (leave out the campaign's title and summary when the page has its own heading) and `locale`. You can also put the campaign inside the element as `<script type="application/json">…</script>`.
+
+### Several campaigns on one page
+
+Give the element a campaign list instead of a single campaign:
+
+```html
+<find-your-voice campaigns="/campaigns/index.json"></find-your-voice>
+```
+
+```json
+{
+  "schema": 1,
+  "campaigns": [
+    { "id": "library-hours", "title": "Keep the library open later", "eyebrow": "Libraries", "summary": "Ask the council to extend weekday hours.", "src": "/campaigns/library-hours.json" },
+    { "id": "park-benches", "title": "More benches in the park", "src": "/campaigns/park-benches.json" }
+  ]
+}
+```
+
+People see the campaigns as cards and pick one. With up to four campaigns, the cards are large buttons that stay above the form, with the open one marked, so people can switch with one click. With more, the cards give way to the form, which gets a "Choose a different campaign" button. Change the cut-off with `buttons-up-to` (`buttonsUpTo` in `mountChooser()`). Each `id` must match the campaign file's own `id`. Treat it as permanent once you share a link: it's the link's slug and the key drafts are saved under. The address gets `?campaign=<id>`, so a link or QR code can open one campaign directly. Change the parameter's name with `param`, or use `mountChooser()` with `param: null` to leave the address alone. A list with one campaign goes straight to its form. Each campaign keeps its own draft.
 
 ## Use it from npm
 
@@ -69,12 +89,14 @@ A campaign is one JSON file. [`campaigns/example-library-hours.json`](campaigns/
 
 - `recipient`: who it goes to, as a fixed list (with optional email for "Open in my email app") or a free-text field.
 - `roles`: how people describe themselves ("a parent"), used in sentences.
+- `roleOther`: adds a "Something else" choice after the roles, with a box where people describe themselves in their own words ("a nurse in Tacoma"). What they type stands in for `{{role}}`. Optional `label`, `prompt` and `placeholder`; `{}` uses the defaults. Its choice uses the id `other`, so no role may.
 - `sources` and `points`: each point is a sentence or two with a `status` (`checked` needs at least one source; `organizer` is the organization's own statement; `unverified` is held back).
 - `asks`: what people can ask for.
 - `story`: the prompt for the person's own words.
-- `formats`: one template per way of reaching out. Tokens are `{{name}} {{recipient}} {{role}} {{contact}} {{date}} {{story}} {{ask}} {{title}} {{points}} {{points:list}} {{points:first}} {{points:rest}}`. `{{#contact}}…{{/contact}}` keeps its text only when filled in; `{{^contact}}…{{/contact}}` only when empty. `maxPoints`, `wordLimit` and `includeSources` are optional.
+- `formats`: one template per way of reaching out. Tokens are `{{name}} {{recipient}} {{role}} {{contact}} {{date}} {{story}} {{ask}} {{title}} {{points}} {{points:list}} {{points:first}} {{points:rest}}`. `{{#contact}}…{{/contact}}` keeps its text only when filled in; `{{^contact}}…{{/contact}}` only when empty. `kind` is one of `letter`, `email`, `postcard`, `call`, `speech` or `op-ed`. `maxPoints`, `wordLimit`, `charLimit` and `includeSources` are optional.
+- **Postcards**: a format with `"kind": "postcard"` shows a card-shaped preview with a stamp box and an address side, and prints a 6 × 4 inch card with a dashed cut line. Give it a `charLimit` (about 300 fits) and usually `maxPoints`; the preview counts characters and warns past the limit. The address side shows the recipient's name, then the lines of `address` on their entry in `recipient.options`, if it has one.
 
-Check a file with `npm run build && node scripts/validate.mjs path/to/campaign.json`.
+Check a file with `npm run build && node scripts/validate.mjs path/to/campaign.json`. It checks campaign lists too.
 
 ## Preview your own campaigns locally
 

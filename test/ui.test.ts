@@ -33,7 +33,7 @@ describe('mount', () => {
     await mount(el, { campaign: example() });
     const root = el.shadowRoot!;
     expect(root.querySelector('.fyv-title')?.textContent).toContain('library open later');
-    expect(root.querySelectorAll('.fyv-format')).toHaveLength(5);
+    expect(root.querySelectorAll('.fyv-format')).toHaveLength(6);
 
     button(root, 'Next: who').click();
     expect(root.activeElement?.textContent).toBe("Who it's to, and who it's from");
@@ -53,7 +53,7 @@ describe('mount', () => {
     const el = host();
     await mount(el, { campaign: example(), intro: false });
     expect(el.shadowRoot!.querySelector('.fyv-title')).toBeNull();
-    expect(el.shadowRoot!.querySelectorAll('.fyv-format')).toHaveLength(5);
+    expect(el.shadowRoot!.querySelectorAll('.fyv-format')).toHaveLength(6);
   });
 
   it('hides unverified points unless in review mode', async () => {
@@ -121,6 +121,48 @@ describe('mount', () => {
 });
 
 describe('<find-your-voice>', () => {
+  it('shows a postcard with its address side, counts characters and prints a 6 x 4 card', async () => {
+    const el = host();
+    await mount(el, { campaign: example(), storage: 'none' });
+    const root = el.shadowRoot!;
+    [...root.querySelectorAll<HTMLButtonElement>('.fyv-format')].find((b) => b.textContent?.includes('Postcard'))!.click();
+    button(root, 'Next: who').click();
+    const select = root.querySelector('select');
+    if (select) {
+      select.value = 'council';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    const card = root.querySelector('.fyv-letter.fyv-postcard')!;
+    expect(card).not.toBeNull();
+    expect(card.querySelector('.fyv-postcard-stamp')?.textContent).toBe('Stamp');
+    const lines = [...card.querySelectorAll('.fyv-postcard-line')].map((n) => n.textContent);
+    expect(lines).toEqual(['Exampleville City Council', 'City Hall, 1 Example Street', 'Exampleville, EX 00000']);
+    expect(root.querySelector('.fyv-preview-head .fyv-muted')?.textContent).toMatch(/of about 300 characters/);
+    expect(root.querySelector('.fyv-print')?.classList.contains('fyv-print-postcard')).toBe(true);
+
+    button(root, '3. Write').click();
+    const story = root.querySelector<HTMLTextAreaElement>('textarea')!;
+    type(story, 'x '.repeat(200));
+    const count = root.querySelector('.fyv-preview-head .fyv-over');
+    expect(count?.textContent).toMatch(/untick a point or shorten your words/);
+  });
+
+  it('offers "Something else" with a box people fill in, shown only when chosen', async () => {
+    const el = host();
+    await mount(el, { campaign: example(), storage: 'none' });
+    const root = el.shadowRoot!;
+    button(root, 'Next: who').click();
+    const box = root.querySelector<HTMLElement>('.fyv-role-other')!;
+    expect(box.hidden).toBe(true);
+    const other = [...root.querySelectorAll<HTMLInputElement>('.fyv-chip input')].find((i) => i.value === 'other')!;
+    expect(other.labels?.[0]?.textContent).toBe('Something else');
+    other.checked = true;
+    other.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(box.hidden).toBe(false);
+    type(box.querySelector('input')!, 'a nurse in Tacoma');
+    expect(root.querySelector('.fyv-letter')?.textContent).toContain("I'm a nurse in Tacoma");
+  });
+
   it('mounts from an inline JSON campaign', async () => {
     defineElement();
     const el = document.createElement('find-your-voice');

@@ -1,4 +1,4 @@
-import type { Answers, Campaign, Format, Point, Source } from './types';
+import { FORMAT_KINDS, type Answers, type Campaign, type CampaignList, type Format, type Point, type Source } from './types';
 import { defaultStrings, type Strings } from './strings';
 
 export interface Composed {
@@ -11,6 +11,8 @@ export interface Composed {
   /** `body` plus a plain-text sources list: what is copied, emailed or downloaded. */
   text: string;
   words: number;
+  /** Characters in `body`. */
+  chars: number;
   /** Keys of things still to fill in: name, recipient, story, points. */
   missing: Array<'name' | 'recipient' | 'story' | 'points'>;
 }
@@ -35,6 +37,8 @@ export const KNOWN_TOKENS = [
   'points',
 ] as const;
 const POINT_MODIFIERS = ['list', 'first', 'rest'];
+/** The id of the "Something else" role choice. */
+export const OTHER_ROLE = 'other';
 
 /** The points a person picked that can be used: never unverified ones. */
 export function usablePoints(campaign: Campaign, answers: Answers, format?: Format): Point[] {
@@ -60,7 +64,10 @@ export function compose(campaign: Campaign, answers: Answers, options: ComposeOp
   const s = { ...defaultStrings, ...options.strings };
   const format = findFormat(campaign, answers.format);
   const points = usablePoints(campaign, answers, format);
-  const role = campaign.roles?.find((r) => r.id === answers.role)?.phrase ?? s.placeholderRole;
+  const role =
+    answers.role === OTHER_ROLE && campaign.roleOther
+      ? answers.roleOther?.trim() || s.placeholderRole
+      : (campaign.roles?.find((r) => r.id === answers.role)?.phrase ?? s.placeholderRole);
   const ask = (campaign.asks.find((a) => a.id === answers.ask) ?? campaign.asks[0])?.text ?? '';
   const date = new Intl.DateTimeFormat(options.locale, { dateStyle: 'long' }).format(
     options.date ?? new Date(),
@@ -123,7 +130,7 @@ export function compose(campaign: Campaign, answers: Answers, options: ComposeOp
   if (campaign.story?.required !== false && campaign.story && !raw.story) missing.push('story');
   if (usesPoints && points.length === 0) missing.push('points');
 
-  return { format, subject, body, sources, text, words: countWords(body), missing };
+  return { format, subject, body, sources, text, words: countWords(body), chars: body.length, missing };
 }
 
 /** Trim each line, drop empty bullet lines and collapse runs of blank lines. */
@@ -153,6 +160,27 @@ export function initialAnswers(campaign: Campaign): Answers {
 }
 
 /** Check a campaign file before using it. Returns a list of problems; empty means fine. */
+/** Problems in a campaign list file, as plain sentences. Empty means it's fine. */
+export function validateCampaignList(input: unknown): string[] {
+  const l = input as Partial<CampaignList> | null;
+  if (!l || typeof l !== 'object') return ['campaign list must be an object'];
+  const errors: string[] = [];
+  if (l.schema !== 1) errors.push('schema must be 1');
+  if (!Array.isArray(l.campaigns) || l.campaigns.length === 0) {
+    errors.push('campaigns needs at least one entry');
+    return errors;
+  }
+  const seen = new Set<string>();
+  l.campaigns.forEach((c, i) => {
+    for (const key of ['id', 'title', 'src'] as const) {
+      if (typeof c?.[key] !== 'string' || !c[key]) errors.push(`campaigns[${i}].${key} is required`);
+    }
+    if (c?.id && seen.has(c.id)) errors.push(`campaign id "${c.id}" is used twice`);
+    if (c?.id) seen.add(c.id);
+  });
+  return errors;
+}
+
 export function validateCampaign(input: unknown): string[] {
   const errors: string[] = [];
   const c = input as Partial<Campaign> | null;
@@ -176,6 +204,10 @@ export function validateCampaign(input: unknown): string[] {
       seen.add(id);
     }
   };
+  if (campaign.roleOther && !campaign.roles?.length) errors.push('roleOther needs roles');
+  if (campaign.roleOther && campaign.roles?.some((r) => r.id === OTHER_ROLE)) {
+    errors.push(`role id "${OTHER_ROLE}" is kept for roleOther; rename that role`);
+  }
   unique('format', campaign.formats.map((f) => f.id));
   unique('point', campaign.points.map((p) => p.id));
   unique('ask', campaign.asks.map((a) => a.id));
@@ -193,6 +225,10 @@ export function validateCampaign(input: unknown): string[] {
     }
   }
   for (const f of campaign.formats) {
+    if (!FORMAT_KINDS.includes(f.kind)) errors.push(`format "${f.id}" has an unknown kind "${f.kind}"`);
+    if (f.charLimit !== undefined && !(Number.isInteger(f.charLimit) && f.charLimit > 0)) {
+      errors.push(`format "${f.id}" charLimit must be a whole number above 0`);
+    }
     for (const template of [f.body, f.subject ?? '']) {
       for (const m of template.matchAll(TOKEN)) {
         const [, key = '', mod] = m;

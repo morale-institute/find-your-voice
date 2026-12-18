@@ -107,3 +107,41 @@ describe('validateCampaign', () => {
     expect(validateCampaign({ schema: 2 })).toContain('schema must be 1');
   });
 });
+
+describe('postcard format', () => {
+  it('counts characters and keeps to its point limit', () => {
+    const c = example();
+    const out = compose(c, filled(c, { format: 'postcard', points: c.points.filter((p) => p.status !== 'unverified').map((p) => p.id) }));
+    expect(out.format.kind).toBe('postcard');
+    expect(out.chars).toBe(out.body.length);
+    expect(out.body.startsWith('Dear Exampleville City Council,')).toBe(true);
+    expect(usablePoints(c, filled(c), out.format).length).toBeLessThanOrEqual(2);
+  });
+
+  it('rejects an unknown kind and a bad character limit', () => {
+    const c = example();
+    const card = c.formats.find((f) => f.id === 'postcard')!;
+    (card as { kind: string }).kind = 'telegram';
+    card.charLimit = -5;
+    expect(validateCampaign(c)).toEqual([
+      'format "postcard" has an unknown kind "telegram"',
+      'format "postcard" charLimit must be a whole number above 0',
+    ]);
+  });
+});
+
+describe('roleOther', () => {
+  it('uses what people type for {{role}}, or the placeholder when empty', () => {
+    const c = example();
+    expect(compose(c, filled(c, { role: 'other', roleOther: ' a nurse in Tacoma ' })).body).toContain("I'm a nurse in Tacoma");
+    expect(compose(c, filled(c, { role: 'other', roleOther: '' })).body).toContain("I'm a member of the community");
+  });
+
+  it('needs roles, and keeps the id "other" for itself', () => {
+    const c = example();
+    c.roles![0]!.id = 'other';
+    expect(validateCampaign(c)).toContain('role id "other" is kept for roleOther; rename that role');
+    delete c.roles;
+    expect(validateCampaign(c)).toContain('roleOther needs roles');
+  });
+});
