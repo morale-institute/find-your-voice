@@ -81,8 +81,8 @@ export async function mountChooser(target: HTMLElement | string, options: Choose
     }
     return h(
       'section',
-      { class: 'fyv-section fyv-picker', attrs: { 'aria-label': s.headingCampaigns } },
-      h('h2', { class: 'fyv-h2', attrs: { tabindex: '-1' } }, s.headingCampaigns),
+      { class: 'fyv-section fyv-picker', attrs: { 'aria-label': s.headingCampaigns, part: 'campaigns' } },
+      h('h2', { class: 'fyv-h2', attrs: { tabindex: '-1', part: 'campaigns-heading' } }, s.headingCampaigns),
       grid,
     );
   };
@@ -134,7 +134,8 @@ export async function mountChooser(target: HTMLElement | string, options: Choose
 
 /** A campaign card. `pressed` is null for a plain list, or whether it's the open one. */
 function card(c: CampaignChoice, pressed: boolean | null, onClick: () => void): HTMLButtonElement {
-  const attrs: Record<string, string> = { type: 'button' };
+  // Parts let a host page restyle the cards: ::part(campaign), ::part(campaign-selected).
+  const attrs: Record<string, string> = { type: 'button', part: pressed ? 'campaign campaign-selected' : 'campaign' };
   if (pressed !== null) attrs['aria-pressed'] = String(pressed);
   return h(
     'button',
