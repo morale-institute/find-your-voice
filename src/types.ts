@@ -46,7 +46,8 @@ export interface Role {
   phrase: string;
 }
 
-export type FormatKind = 'letter' | 'email' | 'call' | 'speech' | 'op-ed';
+export type FormatKind = 'letter' | 'email' | 'call' | 'speech' | 'op-ed' | 'postcard';
+export const FORMAT_KINDS: readonly FormatKind[] = ['letter', 'email', 'call', 'speech', 'op-ed', 'postcard'];
 
 export interface Format {
   id: string;
@@ -68,6 +69,11 @@ export interface Format {
   maxPoints?: number;
   /** Shown as a guide next to the word count. */
   wordLimit?: number;
+  /**
+   * Shown as a guide next to a character count, in place of words. The preview
+   * warns past it. Postcards fit about 300.
+   */
+  charLimit?: number;
   /** Add a numbered list of the chosen points' sources at the end. */
   includeSources?: boolean;
 }
@@ -80,6 +86,8 @@ export interface RecipientOption {
   name: string;
   email?: string;
   phone?: string;
+  /** Postal address, one line per line, for the address side of a postcard. */
+  address?: string[];
   note?: string;
 }
 

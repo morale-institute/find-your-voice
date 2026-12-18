@@ -13,7 +13,11 @@
         "id": "council",
         "label": "Exampleville City Council (all members)",
         "name": "Exampleville City Council",
-        "email": "council@example.org"
+        "email": "council@example.org",
+        "address": [
+          "City Hall, 1 Example Street",
+          "Exampleville, EX 00000"
+        ]
       },
       {
         "id": "ward-3",
@@ -25,10 +29,26 @@
     ]
   },
   "roles": [
-    { "id": "resident", "label": "A resident", "phrase": "a resident" },
-    { "id": "student", "label": "A student", "phrase": "a student" },
-    { "id": "parent", "label": "A parent or caregiver", "phrase": "a parent" },
-    { "id": "worker", "label": "Someone who works nearby", "phrase": "someone who works in the area" }
+    {
+      "id": "resident",
+      "label": "A resident",
+      "phrase": "a resident"
+    },
+    {
+      "id": "student",
+      "label": "A student",
+      "phrase": "a student"
+    },
+    {
+      "id": "parent",
+      "label": "A parent or caregiver",
+      "phrase": "a parent"
+    },
+    {
+      "id": "worker",
+      "label": "Someone who works nearby",
+      "phrase": "someone who works in the area"
+    }
   ],
   "sources": [
     {
@@ -49,14 +69,18 @@
       "id": "evening-use",
       "text": "Evening visits made up a third of the library's visits last year.",
       "status": "checked",
-      "sources": ["annual-report"],
+      "sources": [
+        "annual-report"
+      ],
       "selected": true
     },
     {
       "id": "cost",
       "text": "Two more evening hours on weekdays would cost less than one percent of the library's budget.",
       "status": "checked",
-      "sources": ["budget"],
+      "sources": [
+        "budget"
+      ],
       "selected": true
     },
     {
@@ -135,6 +159,16 @@
       "wordLimit": 200,
       "includeSources": true,
       "body": "To the editor:\n\n{{points:first}}\n\n{{story}}\n\n{{points:rest}} The council should keep the library open later.\n\n{{name}}, Exampleville"
+    },
+    {
+      "id": "postcard",
+      "kind": "postcard",
+      "label": "Postcard",
+      "hint": "A few lines on a card, to print or hand-write.",
+      "time": "About 2 minutes",
+      "charLimit": 300,
+      "maxPoints": 2,
+      "body": "Dear {{recipient}},\n\n{{points}} {{story}}\n\n{{ask}}\n\n{{name}}"
     }
   ]
 }

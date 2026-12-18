@@ -587,18 +587,35 @@ class Form {
     const composed = this.composed();
     const s = this.s;
     this.previewTitle.textContent = fmt(s.previewHeading, { format: composed.format.label });
-    this.previewWords.textContent = composed.format.wordLimit
-      ? fmt(s.previewWordsOf, { n: composed.words, max: composed.format.wordLimit })
-      : fmt(s.previewWords, { n: composed.words });
-    clear(this.previewBody);
-    append(this.previewBody, letterNodes(composed, s));
+    const { charLimit, wordLimit } = composed.format;
+    const over = charLimit !== undefined && composed.chars > charLimit;
+    this.previewWords.textContent = charLimit
+      ? fmt(over ? s.previewCharsOver : s.previewCharsOf, { n: composed.chars, max: charLimit })
+      : wordLimit
+        ? fmt(s.previewWordsOf, { n: composed.words, max: wordLimit })
+        : fmt(s.previewWords, { n: composed.words });
+    this.previewWords.className = over ? 'fyv-muted fyv-over' : 'fyv-muted';
 
+    const postcard = composed.format.kind === 'postcard';
+    const address = postcard ? this.postcardAddress() : [];
+    this.previewBody.className = postcard ? 'fyv-letter fyv-postcard' : 'fyv-letter';
+    clear(this.previewBody);
+    append(this.previewBody, postcard ? postcardNodes(composed, address, s) : letterNodes(composed, s));
+
+    this.printView.className = postcard ? 'fyv-print fyv-print-postcard' : 'fyv-print';
     clear(this.printView);
-    append(this.printView, letterNodes(composed, s));
+    append(this.printView, postcard ? postcardNodes(composed, address, s) : letterNodes(composed, s));
     if (this.options.brand?.printFooter) {
       this.printView.append(h('p', { class: 'fyv-print-footer' }, this.options.brand.printFooter));
     }
     this.options.onChange?.(this.answers, composed);
+  }
+
+  /** The recipient's name, then their postal address if the campaign gives one. */
+  private postcardAddress(): string[] {
+    const option = this.campaign.recipient.options?.find((o) => o.id === this.answers.recipientId);
+    const name = this.answers.recipient.trim() || option?.name || '';
+    return [name, ...(option?.address ?? [])].filter(Boolean);
   }
 
   private print(): void {
@@ -647,4 +664,17 @@ function letterNodes(composed: Composed, s: Strings): Node[] {
     );
   }
   return nodes;
+}
+
+/** A postcard: the message on the left, a stamp box and the address on the right. Text only. */
+function postcardNodes(composed: Composed, address: string[], s: Strings): Node[] {
+  return [
+    h('div', { class: 'fyv-postcard-message' }, ...composed.body.split(/\n{2,}/).map((para) => h('p', {}, para))),
+    h(
+      'div',
+      { class: 'fyv-postcard-address', attrs: { 'aria-label': s.postcardAddress } },
+      h('span', { class: 'fyv-postcard-stamp', attrs: { 'aria-hidden': 'true' } }, s.postcardStamp),
+      ...address.map((line) => h('span', { class: 'fyv-postcard-line' }, line)),
+    ),
+  ];
 }

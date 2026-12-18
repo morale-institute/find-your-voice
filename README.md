@@ -1,6 +1,6 @@
 # Find Your Voice
 
-A form that helps people write to the people who represent them. An organization writes a campaign once: the facts, with their sources, the asks and a template for each kind of message. People pick how they want to reach out (email, printed letter, phone call, public comment or letter to the editor), add their own story, and leave with a finished message they can print, save as PDF, copy, email or download.
+A form that helps people write to the people who represent them. An organization writes a campaign once: the facts, with their sources, the asks and a template for each kind of message. People pick how they want to reach out (email, printed letter, postcard, phone call, public comment or letter to the editor), add their own story, and leave with a finished message they can print, save as PDF, copy, email or download.
 
 - **Runs in the browser only.** No server, no accounts, no network calls beyond loading the campaign file from your own site. Drafts are kept in the browser (or not at all) and can be cleared with one button.
 - **Works under a strict Content Security Policy.** No inline scripts or styles, no third-party anything. `script-src 'self'; style-src 'self'` is enough (plus `connect-src 'self'` if the campaign is fetched).
@@ -92,7 +92,8 @@ A campaign is one JSON file. [`campaigns/example-library-hours.json`](campaigns/
 - `sources` and `points`: each point is a sentence or two with a `status` (`checked` needs at least one source; `organizer` is the organization's own statement; `unverified` is held back).
 - `asks`: what people can ask for.
 - `story`: the prompt for the person's own words.
-- `formats`: one template per way of reaching out. Tokens are `{{name}} {{recipient}} {{role}} {{contact}} {{date}} {{story}} {{ask}} {{title}} {{points}} {{points:list}} {{points:first}} {{points:rest}}`. `{{#contact}}…{{/contact}}` keeps its text only when filled in; `{{^contact}}…{{/contact}}` only when empty. `maxPoints`, `wordLimit` and `includeSources` are optional.
+- `formats`: one template per way of reaching out. Tokens are `{{name}} {{recipient}} {{role}} {{contact}} {{date}} {{story}} {{ask}} {{title}} {{points}} {{points:list}} {{points:first}} {{points:rest}}`. `{{#contact}}…{{/contact}}` keeps its text only when filled in; `{{^contact}}…{{/contact}}` only when empty. `kind` is one of `letter`, `email`, `postcard`, `call`, `speech` or `op-ed`. `maxPoints`, `wordLimit`, `charLimit` and `includeSources` are optional.
+- **Postcards**: a format with `"kind": "postcard"` shows a card-shaped preview with a stamp box and an address side, and prints a 6 × 4 inch card with a dashed cut line. Give it a `charLimit` (about 300 fits) and usually `maxPoints`; the preview counts characters and warns past the limit. The address side shows the recipient's name, then the lines of `address` on their entry in `recipient.options`, if it has one.
 
 Check a file with `npm run build && node scripts/validate.mjs path/to/campaign.json`. It checks campaign lists too.
 

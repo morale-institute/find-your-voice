@@ -1,4 +1,4 @@
-import type { Answers, Campaign, CampaignList, Format, Point, Source } from './types';
+import { FORMAT_KINDS, type Answers, type Campaign, type CampaignList, type Format, type Point, type Source } from './types';
 import { defaultStrings, type Strings } from './strings';
 
 export interface Composed {
@@ -11,6 +11,8 @@ export interface Composed {
   /** `body` plus a plain-text sources list: what is copied, emailed or downloaded. */
   text: string;
   words: number;
+  /** Characters in `body`. */
+  chars: number;
   /** Keys of things still to fill in: name, recipient, story, points. */
   missing: Array<'name' | 'recipient' | 'story' | 'points'>;
 }
@@ -123,7 +125,7 @@ export function compose(campaign: Campaign, answers: Answers, options: ComposeOp
   if (campaign.story?.required !== false && campaign.story && !raw.story) missing.push('story');
   if (usesPoints && points.length === 0) missing.push('points');
 
-  return { format, subject, body, sources, text, words: countWords(body), missing };
+  return { format, subject, body, sources, text, words: countWords(body), chars: body.length, missing };
 }
 
 /** Trim each line, drop empty bullet lines and collapse runs of blank lines. */
@@ -214,6 +216,10 @@ export function validateCampaign(input: unknown): string[] {
     }
   }
   for (const f of campaign.formats) {
+    if (!FORMAT_KINDS.includes(f.kind)) errors.push(`format "${f.id}" has an unknown kind "${f.kind}"`);
+    if (f.charLimit !== undefined && !(Number.isInteger(f.charLimit) && f.charLimit > 0)) {
+      errors.push(`format "${f.id}" charLimit must be a whole number above 0`);
+    }
     for (const template of [f.body, f.subject ?? '']) {
       for (const m of template.matchAll(TOKEN)) {
         const [, key = '', mod] = m;
